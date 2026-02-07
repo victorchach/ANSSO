@@ -1,0 +1,134 @@
+RELANCER LE PROJET ANSSO — PROCÉDURE OFFICIELLE
+==============================================
+
+Ce fichier décrit EXACTEMENT les commandes à utiliser
+pour relancer ANSSO et refaire les tests validés
+(Phase A – v0).
+
+
+PRÉREQUIS
+---------
+- macOS
+- Python 3 installé (commande : python3)
+- Le projet ANSSO cloné sur la machine
+- Le dossier .venv/ déjà présent à la racine du projet
+
+
+STRUCTURE ATTENDUE DU PROJET
+----------------------------
+ANSSO/
+├── .venv/
+├── apps/
+│   └── cli/
+│       └── __main__.py
+├── src/
+│   └── ansso/
+│       ├── __init__.py
+│       ├── core/
+│       ├── nlu/
+│       ├── runtime/
+│       └── tools/
+├── pyproject.toml
+├── README.md
+└── tests/
+
+
+PROCÉDURE DE RELANCE (À FAIRE À CHAQUE FOIS)
+--------------------------------------------
+
+1) Se placer à la racine du projet
+
+Exemple :
+cd ~/Documents/Divers/geekerie/ANSSO
+
+
+2) Activer l’environnement virtuel Python
+
+source .venv/bin/activate                                                         !!!!!!!!
+
+Le prompt DOIT afficher :
+(.venv) ...
+
+
+3) (Recommandé) Réinstaller le projet en mode editable
+À faire si :
+- des fichiers ont été modifiés dans src/ansso/
+- le projet a été renommé
+- un import échoue
+
+COMMANDE À UTILISER (IMPORTANT) :
+python3 -m pip install -e .                                                       !!!!!!!!
+
+RÈGLE ABSOLUE :
+- NE JAMAIS utiliser pip
+- NE JAMAIS utiliser pip3
+- TOUJOURS utiliser : python3 -m pip
+
+
+4) Lancer ANSSO en ligne de commande (CLI)
+
+
+4.1 Afficher l’aide
+python3 -m apps.cli "aide"
+
+
+4.2 Ouvrir des dossiers
+python3 -m apps.cli "ouvre ~/Downloads"
+python3 -m apps.cli "open folder Downloads"
+python3 -m apps.cli "ouvre le dossier cours"
+
+
+4.3 Ouvrir un fichier
+python3 -m apps.cli "ouvre le fichier notes.txt"
+
+
+RÉSULTAT ATTENDU
+----------------
+- Finder s’ouvre automatiquement
+- Les logs s’affichent dans le terminal
+- Les messages contiennent :
+  - input=...
+  - intent=...
+  - opening ...
+  - done ok=True
+- AUCUNE erreur rouge (Traceback)
+
+
+PLAN B (DÉPANNAGE RAPIDE)
+------------------------
+Si un import échoue (ex: No module named 'ansso') :
+
+python3 -m pip install -e .
+
+Si le problème persiste, tester sans installation :
+
+PYTHONPATH=src python3 -m apps.cli "aide"
+
+Si ça marche avec PYTHONPATH, alors le code est bon
+et il faut simplement refaire l’installation editable.
+
+
+RÈGLES IMPORTANTES À NE JAMAIS OUBLIER
+-------------------------------------
+- macOS + Homebrew = piège avec pip
+- Toujours utiliser :
+  python3 -m pip
+- Après un renommage du projet :
+  -> refaire l’installation editable
+- Le dossier .venv/ :
+  -> à conserver
+  -> à ignorer dans git (.gitignore)
+- Le package Python DOIT être dans :
+  src/ansso/
+
+
+ÉTAT ACTUEL DU PROJET
+---------------------
+- Phase A (v0) VALIDÉE
+- CLI fonctionnelle
+- Intent parser opérationnel
+- Tool OS (open folder / file) fonctionnel
+- Logs propres
+- Architecture saine et scalable
+
+ANSSO est officiellement prêt pour la Phase B.

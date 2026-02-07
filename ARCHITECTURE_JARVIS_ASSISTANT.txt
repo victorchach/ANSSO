@@ -1,0 +1,275 @@
+ARCHITECTURE GLOBALE – ASSISTANT PERSONNEL TYPE JARVIS
+====================================================
+
+Objectif du projet
+------------------
+Créer un assistant personnel intelligent capable de :
+- Comprendre des intentions exprimées en langage naturel (voix ou texte)
+- Planifier des actions complexes en plusieurs étapes
+- Agir concrètement sur l’ordinateur et sur le web
+- S’adapter à l’utilisateur grâce à une mémoire persistante
+- Être extensible, modulaire et robuste (pas un assistant gadget)
+
+Ce projet vise un assistant orienté ACTION, pas un simple chatbot.
+
+
+Langage principal
+-----------------
+Python est utilisé pour environ 95 % du projet :
+- orchestration
+- raisonnement
+- automatisation OS
+- web automation
+- IA / LLM
+- interfaces
+
+D’autres langages pourront éventuellement intervenir plus tard
+(wake word bas niveau, intégration OS profonde), mais Python suffit
+largement pour les premières versions.
+
+
+Principe fondamental
+--------------------
+Le système est organisé en couches indépendantes.
+
+Règle clé :
+Le “cerveau” (raisonnement) NE FAIT JAMAIS d’actions directes.
+Il appelle uniquement des outils (tools) via des interfaces standardisées.
+
+Cela évite le bricolage et permet une évolution propre du projet.
+
+
+Couches de l’architecture
+=========================
+
+1) Interfaces (Entrées / Sorties)
+--------------------------------
+Responsabilité : communiquer avec l’utilisateur.
+
+- Entrées :
+  - Voix (micro → Speech-to-Text)
+  - Texte (CLI, interface graphique)
+- Sorties :
+  - Voix (Text-to-Speech)
+  - Interface graphique (logs, confirmations, état)
+  - Notifications système
+
+Les interfaces ne contiennent AUCUNE logique métier.
+
+
+2) Cerveau / Orchestrateur
+--------------------------
+Responsabilité : piloter le système.
+
+- Orchestrator :
+  - reçoit la demande utilisateur
+  - lance le pipeline de traitement
+- State Manager :
+  - garde l’état courant (action en cours, pause, stop)
+- Policies / Safety :
+  - décide quand demander une confirmation
+  - empêche les actions dangereuses non validées
+
+Le cerveau coordonne, mais n’exécute pas directement.
+
+
+3) Compréhension & Planification
+--------------------------------
+Responsabilité : transformer du langage en plan d’actions.
+
+- Intent Parser (NLU) :
+  - comprendre ce que l’utilisateur veut réellement faire
+- Planner :
+  - découper la demande en étapes logiques
+- Tool Router :
+  - choisir quels outils utiliser pour chaque étape
+- Memory Retriever :
+  - récupérer du contexte personnel (habitudes, préférences)
+
+Exemple :
+"Réponds au dernier message pro"
+→ ouvrir app
+→ trouver conversation
+→ rédiger réponse
+→ demander validation
+→ envoyer
+
+
+4) Outils (Tools / Skills)
+--------------------------
+Responsabilité : agir concrètement.
+
+Chaque outil est isolé et réutilisable.
+
+Catégories principales :
+
+- OS Controller :
+  - ouvrir applications
+  - gérer fichiers et dossiers
+  - gestion fenêtres
+  - contrôle clavier/souris (PyAutoGUI en dernier recours)
+
+- Web :
+  - recherche internet
+  - scraping (BeautifulSoup)
+  - extraction et résumé d’informations
+
+- Browser Automation :
+  - Selenium ou Playwright
+  - automatisation de sites web
+
+- Communication :
+  - email (Gmail / IMAP)
+  - messageries (Discord, Slack, etc. via API si possible)
+
+- Outils locaux :
+  - lancer scripts
+  - git
+  - builds, commandes système
+
+Chaque outil expose une interface claire :
+- nom
+- schéma d’entrée
+- méthode run()
+- indication si confirmation requise
+
+
+5) Exécution (Runtime)
+----------------------
+Responsabilité : fiabilité et suivi.
+
+- Executor :
+  - exécute les étapes du plan une par une
+- Observer :
+  - vérifie que chaque action a bien fonctionné
+- Retry / Fallback :
+  - tente une autre stratégie si une action échoue
+- Logging :
+  - journalise absolument tout (indispensable pour debug)
+
+Cette couche garantit la robustesse du système.
+
+
+6) Données & Mémoire
+--------------------
+Responsabilité : personnalisation et continuité.
+
+- Configurations :
+  - fichiers YAML / JSON
+  - préférences utilisateur
+  - raccourcis
+  - comptes
+
+- Mémoire long terme :
+  - stockage structuré
+  - base vectorielle (embeddings)
+  - historique des actions
+
+- Historique :
+  - ce qui a été fait
+  - possibilité de rejouer / analyser
+
+
+Arborescence type du projet
+===========================
+
+jarvis/
+  README.md
+  pyproject.toml
+  .env.example
+
+  configs/
+    settings.yaml
+    shortcuts.yaml
+    accounts.yaml
+
+  apps/
+    cli/
+    desktop_ui/
+    api_server/
+
+  src/jarvis/
+    core/
+      orchestrator.py
+      state.py
+      policies.py
+      events.py
+      errors.py
+
+    nlu/
+      intent_parser.py
+      planner.py
+      prompts/
+      schemas.py
+
+    memory/
+      store.py
+      retrieval.py
+      models.py
+
+    tools/
+      os/
+      web/
+      browser/
+      comms/
+      utils/
+
+    runtime/
+      executor.py
+      observer.py
+      retry.py
+      logger.py
+
+    io/
+      stt.py
+      tts.py
+      audio.py
+
+  tests/
+  scripts/
+
+
+Flux global du système
+=====================
+
+Voix / Texte utilisateur
+→ Interface
+→ Speech-to-Text (si voix)
+→ Intent Parser
+→ Planner
+→ Récupération mémoire
+→ Sélection des tools
+→ Executor
+→ Observer
+→ Résultat
+→ Interface + Text-to-Speech
+
+
+Remarques importantes
+=====================
+- PyAutoGUI est un outil de secours (fragile).
+  Toujours préférer :
+  - APIs OS
+  - APIs de services
+  - Playwright pour le web
+
+- Le projet est volontairement mono-utilisateur :
+  cela permet une personnalisation très poussée.
+
+- L’architecture est pensée pour :
+  - évoluer sur plusieurs années
+  - rester compréhensible
+  - éviter le code spaghetti
+
+
+Vision finale
+=============
+Un assistant personnel :
+- orienté intention
+- autonome mais contrôlé
+- capable d’agir réellement
+- qui apprend de l’utilisateur
+- et qui fait gagner du temps au quotidien
+
+Ce projet correspond à un assistant de type JARVIS,
+et constitue un projet long, ambitieux et extrêmement formateur.
